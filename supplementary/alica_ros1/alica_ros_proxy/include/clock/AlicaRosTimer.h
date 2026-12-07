@@ -130,11 +130,14 @@ public:
     using TimerType = Timer<CallbackQ>;
 
     /**
-     * dedicatedThread: pass true only if callback_queue is served by a spinner of its own that nothing else uses, so that
-     * blocking inside a timer callback delays no other callback. The default, false, fits the usual setup: the global queue,
-     * or a queue served by ros::spin(), a shared AsyncSpinner or the application's main loop.
+     * callback_queue: the queue that runs the timer callbacks, for example *ros::getGlobalCallbackQueue().
+     * dedicatedThread: true only if callback_queue is served by a spinner of its own that nothing else uses, so that blocking
+     * inside a timer callback delays no other callback. Otherwise false, for example for the global queue, or a queue served by
+     * ros::spin(), a shared AsyncSpinner or the application's main loop. The engine reads it only for its own timer
+     * (setEngineTimerFactory); for behaviour and plan timers (setTimerFactory) it has no effect.
+     * Neither has a default: the factory cannot tell how the queue is spun, so the caller must say.
      */
-    TimerFactory(CallbackQ& callback_queue = *ros::getGlobalCallbackQueue(), bool dedicatedThread = false)
+    TimerFactory(CallbackQ& callback_queue, bool dedicatedThread)
             : _cbQ(callback_queue)
             , _dedicatedThread(dedicatedThread)
     {

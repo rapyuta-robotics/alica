@@ -170,11 +170,13 @@ public:
     /**
      * The timers run on node, in group (nullptr: the node's default callback group), so the executor that serves group runs
      * the timer callbacks.
-     * dedicatedThread: pass true only if a single-threaded executor serves group and nothing else, so that blocking inside a
-     * timer callback delays no other callback. The default, false, fits the usual setup: the node's executor, or an executor
-     * that the application's main loop spins.
+     * dedicatedThread: true only if a single-threaded executor serves group and nothing else, so that blocking inside a timer
+     * callback delays no other callback. Otherwise false, for example for the node's executor, or an executor that the
+     * application's main loop spins. The engine reads it only for its own timer (setEngineTimerFactory); for behaviour and plan
+     * timers (setTimerFactory) it has no effect.
+     * There are no defaults: the factory cannot tell how group is spun, so the caller must say.
      */
-    TimerFactory(rclcpp::Node::SharedPtr node, rclcpp::CallbackGroup::SharedPtr group = nullptr, bool dedicatedThread = false)
+    TimerFactory(rclcpp::Node::SharedPtr node, rclcpp::CallbackGroup::SharedPtr group, bool dedicatedThread)
             : _node(std::move(node))
             , _group(std::move(group))
             , _dedicatedThread(dedicatedThread)

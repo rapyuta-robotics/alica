@@ -57,7 +57,7 @@ protected:
         ASSERT_TRUE(ac->isValid());
         // Behaviours and communication use a queue of their own, so the solver work in GSolverMaster's behaviour stays off the engine queue
         ac->setCommunicator<alicaRosProxy::AlicaRosCommunication>(nodeQueue);
-        ac->setTimerFactory<alicaRosTimer::AlicaRosTimerFactory>(nodeQueue);
+        ac->setTimerFactory<alicaRosTimer::AlicaRosTimerFactory>(nodeQueue, false);
         ac->setEngineTimerFactory<CountingRosTimerFactory>(engineQueue, dedicatedThread, engineCalls);
         alica::AlicaCreators creators = {std::make_unique<alica::DynamicConditionCreator>(), std::make_unique<alica::DynamicUtilityFunctionCreator>(),
                 std::make_unique<alica::DynamicConstraintCreator>(), std::make_unique<alica::DynamicBehaviourCreator>(),

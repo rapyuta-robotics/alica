@@ -28,7 +28,7 @@ Base::Base(ros::NodeHandle& nh, ros::NodeHandle& privNh, const std::string& name
     ac = std::make_unique<alica::AlicaContext>(AlicaContextParams(name, paths, roleset, master_plan, false, agent_id, placeholderMapping));
 
     ac->setCommunicator<alicaRosProxy::AlicaRosCommunication>();
-    ac->setTimerFactory<alicaRosTimer::AlicaRosTimerFactory>();
+    ac->setTimerFactory<alicaRosTimer::AlicaRosTimerFactory>(*ros::getGlobalCallbackQueue(), false);
 
     // The engine timer gets a queue of its own. With a dedicated thread, a single-threaded spinner serves that queue and nothing
     // else, so the engine may wait inside its timer callback. Without one, the main loop serves the queue through spinEngineOnce(),

@@ -9,7 +9,7 @@ TEST(SyncStopTimerRosTest, FireImmediatelyOnStart)
 {
     ros::AsyncSpinner spinner(2);
     spinner.start();
-    alicaRosTimer::AlicaRosTimerFactory timerFactory;
+    alicaRosTimer::AlicaRosTimerFactory timerFactory{*ros::getGlobalCallbackQueue(), false};
     ros::Time timerCbTime;
     ros::Time timerStartTime = ros::Time::now();
     auto timer = timerFactory.createTimer(
@@ -29,7 +29,7 @@ TEST(SyncStopTimerRosTest, SequentialCbExecution)
 {
     ros::AsyncSpinner spinner(2);
     spinner.start();
-    alicaRosTimer::AlicaRosTimerFactory timerFactory;
+    alicaRosTimer::AlicaRosTimerFactory timerFactory{*ros::getGlobalCallbackQueue(), false};
     std::atomic<bool> cbActive(false);
     std::atomic<bool> multipleCbsWereActive(false);
     std::atomic<bool> firstCall(true);
@@ -55,7 +55,7 @@ TEST(SyncStopTimerRosTest, CbFrequencyCheck)
 {
     ros::AsyncSpinner spinner(2);
     spinner.start();
-    alicaRosTimer::AlicaRosTimerFactory timerFactory;
+    alicaRosTimer::AlicaRosTimerFactory timerFactory{*ros::getGlobalCallbackQueue(), false};
     const int NUM = 100;
 
     // Times are not accurate for <30milliseconds
@@ -98,7 +98,7 @@ TEST(SyncStopTimerRosTest, StopChecks)
 {
     ros::AsyncSpinner spinner(2);
     spinner.start();
-    alicaRosTimer::AlicaRosTimerFactory timerFactory;
+    alicaRosTimer::AlicaRosTimerFactory timerFactory{*ros::getGlobalCallbackQueue(), false};
     ros::Time beforeStopTime = ros::Time::now();
     auto timer = timerFactory.createTimer([]() { ros::Duration(1).sleep(); }, alica::AlicaTime::milliseconds(10));
     ros::Duration(0.15).sleep();
@@ -125,7 +125,7 @@ TEST(SyncStopTimerRosTest, SpamStartStopTest)
 {
     ros::AsyncSpinner spinner(2);
     spinner.start();
-    alicaRosTimer::AlicaRosTimerFactory timerFactory;
+    alicaRosTimer::AlicaRosTimerFactory timerFactory{*ros::getGlobalCallbackQueue(), false};
     int cnt = 0;
     for (int i = 0; i < 10000; ++i) {
         auto timer = timerFactory.createTimer(

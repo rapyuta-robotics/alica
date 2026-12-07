@@ -68,7 +68,7 @@ protected:
         ASSERT_TRUE(ac->isValid());
         spinner = std::make_unique<ros::AsyncSpinner>(4);
         ac->setCommunicator<alicaRosProxy::AlicaRosCommunication>();
-        ac->setTimerFactory<alicaRosTimer::AlicaRosTimerFactory>();
+        ac->setTimerFactory<alicaRosTimer::AlicaRosTimerFactory>(*ros::getGlobalCallbackQueue(), false);
         creators = {std::make_unique<alica::DynamicConditionCreator>(), std::make_unique<alica::DynamicUtilityFunctionCreator>(),
                 std::make_unique<alica::DynamicConstraintCreator>(), std::make_unique<alica::DynamicBehaviourCreator>(),
                 std::make_unique<alica::DynamicPlanCreator>(), std::make_unique<alica::DynamicTransitionConditionCreator>()};
@@ -140,7 +140,7 @@ protected:
                     new alica::AlicaContext(AlicaContextParams(getHostName(i), {path + "/etc"}, getRoleSetName(), getMasterPlanName(), stepEngine()));
             ASSERT_TRUE(ac->isValid());
             ac->setCommunicator<alicaRosProxy::AlicaRosCommunication>(*cbQueues.back());
-            ac->setTimerFactory<alicaRosTimer::AlicaRosTimerFactory>(*cbQueues.back());
+            ac->setTimerFactory<alicaRosTimer::AlicaRosTimerFactory>(*cbQueues.back(), false);
             ac->setEngineTimerFactory<alica::AlicaSystemTimerFactory>();
             EXPECT_EQ(0, ac->init(std::move(creators), true));
             alica::AlicaEngine* ae = AlicaTestsEngineGetter::getEngine(ac);
