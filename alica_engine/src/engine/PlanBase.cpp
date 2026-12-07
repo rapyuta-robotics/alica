@@ -177,15 +177,21 @@ void PlanBase::run(const Plan* masterPlan)
     tick(masterPlan);
 
     if (_dedicatedEngineThread) {
-        // The timer owns this thread: wait for a fast-path event for the rest of the period, as before.
-        const AlicaTime availTime = _loopTime - (_clock.now() - beginTime);
-        bool checkFp = false;
-        if (availTime > AlicaTime::milliseconds(1)) {
-            std::unique_lock<std::mutex> lock(_lomutex);
-            checkFp = std::cv_status::no_timeout == _fpEventWait.wait_for(lock, std::chrono::nanoseconds(availTime.inNanoseconds()));
-        }
-        if (checkFp) {
-            processFastPathEvents(beginTime + _loopTime, AlicaTime::milliseconds(1));
+        // The timer owns this thread: handle fast-path events as they arrive until the period ends
+        const AlicaTime deadline = beginTime + _loopTime;
+        while (_running) {
+            const AlicaTime availTime = deadline - _clock.now();
+            if (availTime <= AlicaTime::milliseconds(1)) {
+                break;
+            }
+            {
+                std::unique_lock<std::mutex> lock(_lomutex);
+                // The predicate covers spurious wakeups and events queued before the wait started
+                if (!_fpEventWait.wait_for(lock, std::chrono::nanoseconds(availTime.inNanoseconds()), [this] { return !_fpEvents.empty() || !_running; })) {
+                    break; // period over, no events
+                }
+            }
+            processFastPathEvents(deadline, AlicaTime::milliseconds(1));
         }
     } else {
         // The thread is shared, so no other thread can wake a wait here and blocking would hold up everything else
@@ -344,6 +350,12 @@ void PlanBase::stop()
 {
     _stepCalled = true;
     _running = false;
+    {
+        // _running is not guarded by _lomutex: taking it here means a waiter is either before its predicate check or already blocked
+        std::lock_guard<std::mutex> lock(_lomutex);
+    }
+    // Wake a dedicated-thread wait, so that destroying the timer below does not wait out the rest of the period
+    _fpEventWait.notify_all();
     _stepModeCV.notify_one();
 
     if (_stepEngine) {
