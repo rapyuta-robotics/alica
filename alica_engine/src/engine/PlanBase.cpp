@@ -71,6 +71,7 @@ void PlanBase::reload(const YAML::Node& config)
     double freq = config["Alica"]["EngineFrequency"].as<double>();
     double minbcfreq = config["Alica"]["MinBroadcastFrequency"].as<double>();
     double maxbcfreq = config["Alica"]["MaxBroadcastFrequency"].as<double>();
+    int64_t fastPathBudgetUs = config["Alica"]["SharedThreadFastPathBudget"].as<int64_t>();
 
     if (freq > 1000) {
         AlicaEngine::abort(LOGNAME, "Alica.conf: engine frequency should not be more than 1000Hz");
@@ -84,7 +85,16 @@ void PlanBase::reload(const YAML::Node& config)
         AlicaEngine::abort(LOGNAME, "Alica.conf: Minimal broadcast frequency must be lower or equal to maximal broadcast frequency!");
     }
 
+    if (fastPathBudgetUs < 0) {
+        AlicaEngine::abort(LOGNAME, "Alica.conf: SharedThreadFastPathBudget must not be negative");
+    }
+
+    if (AlicaTime::microseconds(fastPathBudgetUs) >= AlicaTime::seconds(1.0 / freq)) {
+        AlicaEngine::abort(LOGNAME, "Alica.conf: SharedThreadFastPathBudget must be shorter than the engine period");
+    }
+
     _loopTime = AlicaTime::seconds(1.0 / freq);
+    _sharedThreadFastPathBudget = AlicaTime::microseconds(fastPathBudgetUs);
     _minSendInterval = AlicaTime::seconds(1.0 / maxbcfreq);
     _maxSendInterval = AlicaTime::seconds(1.0 / minbcfreq);
 
@@ -181,7 +191,7 @@ void PlanBase::run(const Plan* masterPlan)
     } else {
         // The thread is shared, so no other thread can wake a wait here and blocking would hold up everything else
         // on it. Visit what is queued, within a small budget, without waiting.
-        processFastPathEvents(_clock.now() + AlicaTime::microseconds(FAST_PATH_BUDGET_US), AlicaTime::zero());
+        processFastPathEvents(_clock.now() + _sharedThreadFastPathBudget, AlicaTime::zero());
     }
 }
 

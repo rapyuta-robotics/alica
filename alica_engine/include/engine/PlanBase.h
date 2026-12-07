@@ -136,8 +136,8 @@ private:
 
     // _engineTimerFactory.dedicatedThread(), read in start()
     bool _dedicatedEngineThread = true;
-    // Budget of the non-blocking fast-path pass at the end of a tick on a shared thread
-    static constexpr int64_t FAST_PATH_BUDGET_US = 1000;
+    // Alica.SharedThreadFastPathBudget: budget of the non-blocking fast-path pass at the end of a tick on a shared thread
+    AlicaTime _sharedThreadFastPathBudget;
 };
 
 } // namespace alica
