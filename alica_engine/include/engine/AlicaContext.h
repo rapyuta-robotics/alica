@@ -342,7 +342,7 @@ public:
 
     /**
      * Set timer factory to be used by this alica framework instance.
-     * Example usage: setTimerFactory<alicaRosTimer::AlicaRosTimerFactory>();
+     * Example usage: setTimerFactory<alicaRosTimer::AlicaRosTimerFactory>(*ros::getGlobalCallbackQueue(), false);
      *
      * @note TimerFactoryType must be a derived class of IAlicaTimerFactory
      * @note This must be called before initializing context
@@ -354,7 +354,7 @@ public:
 
     /**
      * Set the timer factory to be used by the main engine loop.
-     * Example usage: setEngineTimerFactory<alicaRosTimer::AlicaRosTimerFactory>();
+     * Example usage: setEngineTimerFactory<alicaRosTimer::AlicaRosTimerFactory>(engineQueue, dedicatedThread);
      *
      * @note TimerFactoryType must be a derived class of IAlicaTimerFactory
      * @note This must be called before initializing context

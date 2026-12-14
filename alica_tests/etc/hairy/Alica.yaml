@@ -34,6 +34,8 @@ Alica:
   MinBroadcastFrequency: 10
   MaxBroadcastFrequency: 15
   EngineFrequency: 30 # per plan, per iteration:
+  #Microseconds. Only when the engine timer runs on a shared thread: the longest time spent on fast-path events at the end of a tick. Must be shorter than the engine period
+  SharedThreadFastPathBudget: 1000
 
   MaxRuleApplications: 20
 

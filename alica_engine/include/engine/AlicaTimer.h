@@ -36,6 +36,9 @@ public:
 
     std::unique_ptr<alica::IAlicaTimer> createTimer(TimerCb timerCb, alica::AlicaTime period) const override;
 
+    // Every timer runs its callback on a thread of its own
+    bool dedicatedThread() const override { return true; }
+
 private:
 };
 
