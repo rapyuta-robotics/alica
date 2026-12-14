@@ -59,6 +59,12 @@ public:
     const PlanBase& getPlanBase() const { return _planBase; }
     PlanBase& editPlanBase() { return _planBase; }
 
+    /**
+     * Dynamically enable/disable step mode for debugger integration.
+     * When enabled, PlanBase::run() will wait for stepNotify() before each tick.
+     */
+    void setStepMode(bool enabled) { _stepEngine.store(enabled, std::memory_order_release); }
+
     const ModelManager& getModelManager() const { return _modelManager; }
     ModelManager& editModelManager() { return _modelManager; }
 

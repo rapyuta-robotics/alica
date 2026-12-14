@@ -16,6 +16,7 @@
 #include <unordered_map>
 #include <utility>
 #include <variant>
+#include <vector>
 #include <yaml-cpp/yaml.h>
 
 namespace alica
@@ -187,9 +188,59 @@ public:
     bool empty() const { return _vals.empty(); }
     size_t size() const { return _vals.size(); }
 
+    /**
+     * Debug introspection: returns all entries as (key, typeName, valueString) tuples.
+     * The value is best-effort converted to a string representation.
+     */
+    struct DebugEntry
+    {
+        std::string key;
+        std::string type;
+        std::string value;
+    };
+
+    std::vector<DebugEntry> getDebugEntries() const
+    {
+        std::vector<DebugEntry> result;
+        result.reserve(_vals.size());
+        for (const auto& [key, val] : _vals) {
+            DebugEntry entry;
+            entry.key = key;
+            auto yamlIt = _yamlType.find(key);
+            entry.type = (yamlIt != _yamlType.end()) ? yamlIt->second : "unknown";
+            entry.value = variantToString(val);
+            result.push_back(std::move(entry));
+        }
+        return result;
+    }
+
 private:
     std::unordered_map<std::string, BBValueType> _vals;
     std::unordered_map<std::string, std::string> _yamlType;
+
+    static std::string variantToString(const BBValueType& val)
+    {
+        return std::visit(
+                [](auto&& arg) -> std::string {
+                    using T = std::decay_t<decltype(arg)>;
+                    if constexpr (std::is_same_v<T, std::monostate>) {
+                        return "<unset>";
+                    } else if constexpr (std::is_same_v<T, bool>) {
+                        return arg ? "true" : "false";
+                    } else if constexpr (std::is_same_v<T, int64_t> || std::is_same_v<T, uint64_t>) {
+                        return std::to_string(arg);
+                    } else if constexpr (std::is_same_v<T, double>) {
+                        return std::to_string(arg);
+                    } else if constexpr (std::is_same_v<T, std::string>) {
+                        return arg;
+                    } else if constexpr (std::is_same_v<T, std::any>) {
+                        return arg.has_value() ? ("<any:" + std::string(arg.type().name()) + ">") : "<any:empty>";
+                    } else {
+                        return "<unknown>";
+                    }
+                },
+                val);
+    }
 
     template <class T>
     void setImpl(const std::string& key, T&& value)

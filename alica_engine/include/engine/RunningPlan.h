@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <functional>
 #include <iostream>
 #include <list>
 #include <map>
@@ -194,6 +195,13 @@ public:
 
     void moveState(const State* nextState);
 
+    /**
+     * Debug hook: called when a state transition occurs.
+     * Set by DebugContext to intercept state entries.
+     */
+    using StateEntryCallback = std::function<void(const RunningPlan* rp, int64_t stateId)>;
+    static void setStateEntryCallback(StateEntryCallback cb) { _stateEntryCb = std::move(cb); }
+
     void clearFailedChildren();
     void addFailure();
     int getFailureCount() const;
@@ -273,6 +281,7 @@ private:
     std::map<const AbstractPlan*, int> _failedSubPlans;
 
     mutable std::mutex _accessMutex;
+    static StateEntryCallback _stateEntryCb;
 };
 
 template <class SolverType>

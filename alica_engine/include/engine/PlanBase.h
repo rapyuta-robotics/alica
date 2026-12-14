@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <atomic>
 #include <condition_variable>
+#include <functional>
 #include <math.h>
 #include <memory>
 #include <mutex>
@@ -73,6 +74,14 @@ public:
 
     void stepNotify();
 
+    /**
+     * Set a callback invoked at the end of each engine tick.
+     * Used by the debug module to build and publish snapshots.
+     * @param cb Callback receiving the current tick count
+     */
+    using TickCompleteCallback = std::function<void(uint64_t tickCount)>;
+    void setTickCompleteCallback(TickCompleteCallback cb) { _tickCompleteCb = std::move(cb); }
+
 private:
     static constexpr const char* LOGNAME = "PlanBase";
     void run(const Plan* masterPlan);
@@ -128,6 +137,8 @@ private:
     std::atomic<bool> _running;
     bool _sendStatusMessages;
     std::atomic<bool> _isWaiting;
+    TickCompleteCallback _tickCompleteCb;
+    uint64_t _tickCount = 0;
 };
 
 } // namespace alica

@@ -256,6 +256,12 @@ void PlanBase::run(const Plan* masterPlan)
 
     //_ae->iterationComplete(); TODO modify when AlicaEngine::iterationComplete will be written
 
+    // Debug hook: notify attached debugger after each tick
+    ++_tickCount;
+    if (_tickCompleteCb) {
+        _tickCompleteCb(_tickCount);
+    }
+
     now = _clock.now();
 
     AlicaTime availTime = _loopTime - (now - beginTime);

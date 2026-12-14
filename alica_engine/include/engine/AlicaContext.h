@@ -46,6 +46,11 @@ struct SolverResult;
 struct AgentQuery;
 struct AgentAnnouncement;
 
+namespace debug
+{
+class DebugContext;
+} // namespace debug
+
 namespace test
 {
 class TestContext;
@@ -426,6 +431,21 @@ public:
     void stepEngine();
 
     /**
+     * Get the debug context for interactive debugging.
+     * Creates it on first call (lazy initialization).
+     *
+     * @return Reference to the debug context
+     */
+    debug::DebugContext& getDebugContext();
+
+    /**
+     * Access the underlying engine.
+     * Used by DebugContext to manipulate step mode and read the plan tree.
+     */
+    AlicaEngine& getEngine() { return *_engine; }
+    const AlicaEngine& getEngine() const { return *_engine; }
+
+    /**
      * Getter for the agents configuration.
      *
      * @return const YAML::Node& containing the agents configuration.
@@ -503,6 +523,7 @@ private:
 
     bool _initialized = false;
     std::shared_ptr<Blackboard> _globalBlackboard;
+    std::unique_ptr<debug::DebugContext> _debugContext;
 
     /**
      * Initializes yaml configuration.

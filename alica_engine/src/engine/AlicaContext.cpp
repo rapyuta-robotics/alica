@@ -3,6 +3,7 @@
 #include "engine/AlicaTimer.h"
 #include "engine/Types.h"
 #include "engine/constraintmodul/VariableSyncModule.h"
+#include "engine/debug/DebugContext.h"
 #include "engine/logging/AlicaDefaultLogger.h"
 #include "engine/modelmanagement/factories/BlackboardBlueprintFactory.h"
 
@@ -155,6 +156,14 @@ void AlicaContext::stepEngine()
             stuck = true;
         }
     } while (!_engine->editPlanBase().isWaiting());
+}
+
+debug::DebugContext& AlicaContext::getDebugContext()
+{
+    if (!_debugContext) {
+        _debugContext = std::make_unique<debug::DebugContext>(*this);
+    }
+    return *_debugContext;
 }
 
 AgentId AlicaContext::getLocalAgentId() const

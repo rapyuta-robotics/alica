@@ -35,6 +35,9 @@
 namespace alica
 {
 
+// Static debug callback (set by DebugContext, null when no debugger)
+RunningPlan::StateEntryCallback RunningPlan::_stateEntryCb;
+
 namespace
 {
 AlicaTime s_assignmentProtectionTime = AlicaTime::zero();
@@ -259,6 +262,11 @@ void RunningPlan::moveState(const State* nextState)
     _assignment.moveAllFromTo(_activeTriple.entryPoint, _activeTriple.state, nextState);
     useState(nextState);
     _failedSubPlans.clear();
+
+    // Debug hook: notify debugger of state entry
+    if (_stateEntryCb && nextState) {
+        _stateEntryCb(this, nextState->getId());
+    }
 }
 
 /**

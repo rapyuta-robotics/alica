@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Rapyuta Robotics brand: red / black / white, predominantly white */
+  --color-bg: #ffffff;
+  --color-surface: #f5f6f8;
+  --color-surface-hover: #eaecf0;
+  --color-border: #d0d5dd;
+  --color-text: #111111;
+  --color-text-muted: #667085;
+  --color-accent: #d71920;
+  --color-success: #16a34a;
+  --color-warning: #ca8a04;
+  --color-error: #b91c1c;
+  --color-breakpoint: #dc2626;
+  --color-active-state: #16a34a;
+  --color-entrypoint: #2563eb;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Helvetica Neue', Helvetica, Arial, 'Noto Sans', system-ui, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+}
+
+/* React Flow overrides */
+.react-flow__node {
+  font-size: 12px;
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* React Flow control overrides for light theme */
+.react-flow__controls-button {
+  background: var(--color-surface) !important;
+  border-color: var(--color-border) !important;
+  fill: var(--color-text-muted) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--color-surface-hover) !important;
+  fill: var(--color-text) !important;
+}
+
+.react-flow__minimap {
+  background: var(--color-surface) !important;
+}
+
+.react-flow__panel {
+  color: var(--color-text);
+}
