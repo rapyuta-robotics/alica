@@ -349,10 +349,10 @@ void PlanBase::processFastPathEvents(AlicaTime deadline, AlicaTime margin)
 void PlanBase::stop()
 {
     _stepCalled = true;
-    _running = false;
     {
-        // _running is not guarded by _lomutex: taking it here means a waiter is either before its predicate check or already blocked
+        // Set under _lomutex so that the _fpEventWait predicate in run() cannot miss it
         std::lock_guard<std::mutex> lock(_lomutex);
+        _running = false;
     }
     // Wake a dedicated-thread wait, so that destroying the timer below does not wait out the rest of the period
     _fpEventWait.notify_all();
