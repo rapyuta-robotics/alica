@@ -69,6 +69,9 @@ add_library(${PROJECT_NAME} SHARED
   src/engine/constraintmodul/ResultEntry.cpp
   src/engine/constraintmodul/UniqueVarStore.cpp
   src/engine/constraintmodul/VariableSyncModule.cpp
+  src/engine/debug/BreakpointManager.cpp
+  src/engine/debug/DebugContext.cpp
+  src/engine/debug/SnapshotBuilder.cpp
   src/engine/default/DefaultConditions.cpp
   src/engine/default/DefaultTransitionConditionCreator.cpp
   src/engine/expressionhandler/BasicFalseCondition.cpp
