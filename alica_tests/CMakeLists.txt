@@ -92,6 +92,24 @@ if(BUILD_TESTING)
     target_compile_definitions(${PROJECT_NAME}-test PUBLIC "THIS_PACKAGE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
     target_link_libraries(${PROJECT_NAME}-test PRIVATE Threads::Threads alica-tests ${YAML_CPP_LIBRARIES} ${GTEST_LIBRARIES})
     gtest_discover_tests(${PROJECT_NAME}-test)
+
+    # A plan that no executable links, to test that alica_dynamic_loading alone keeps their library loaded
+    add_library(alica-tests-unlinked-plans SHARED src/unlinked_plans/unlinked_plans.cpp)
+    target_link_libraries(alica-tests-unlinked-plans PRIVATE alica_engine)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        # glibc never unloads a library that defines unique symbols, which would hide a library that is unloaded too early
+        target_compile_options(alica-tests-unlinked-plans PRIVATE -fno-gnu-unique)
+    endif()
+
+    add_executable(${PROJECT_NAME}-plan-library-lifetime-test src/test/test_main.cpp src/test/test_plan_library_lifetime.cpp)
+    add_dependencies(${PROJECT_NAME}-plan-library-lifetime-test alica-tests-unlinked-plans)
+    target_compile_definitions(${PROJECT_NAME}-plan-library-lifetime-test PRIVATE
+        "THIS_PACKAGE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\""
+        "UNLINKED_PLANS_DIR=\"$<TARGET_FILE_DIR:alica-tests-unlinked-plans>\""
+        "UNLINKED_PLANS_FILE=\"$<TARGET_FILE:alica-tests-unlinked-plans>\""
+    )
+    target_link_libraries(${PROJECT_NAME}-plan-library-lifetime-test PRIVATE Threads::Threads alica_engine alica_dummy_proxy alica_dynamic_loading ${YAML_CPP_LIBRARIES} ${GTEST_LIBRARIES})
+    gtest_discover_tests(${PROJECT_NAME}-plan-library-lifetime-test)
 endif()
 
 # Install
