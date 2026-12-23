@@ -32,9 +32,8 @@ TransitionConditionCallback DynamicTransitionConditionCreator::createConditions(
     try {
         _transitionConditionMap[completeSymbolName] =
                 boost::dll::import_alias<transitionConditionFunctionType>( // type of imported symbol must be explicitly specified
-                        completeLibraryName,                               // complete path to library also with file name
-                        context.name,                                      // symbol to import
-                        boost::dll::load_mode::append_decorations          // do append extensions and prefixes
+                        loadLibrary(completeLibraryName),
+                        context.name // symbol to import
                 );
         Logging::logDebug("DynamicLoading") << "Loaded transition condition " << context.name;
         return _transitionConditionMap.at(completeSymbolName);

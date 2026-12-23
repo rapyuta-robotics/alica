@@ -1,6 +1,9 @@
 #include "DynamicLoadingUtils.h"
 #include "engine/logging/Logging.h"
 
+#include <mutex>
+#include <unordered_map>
+
 namespace alica
 {
 
@@ -56,6 +59,21 @@ std::string calculateLibraryCompleteName(const std::vector<std::string>& library
         }
     }
     throw DynamicLoadingException{"could not find library: lib" + libraryName + ".so, in paths defined in LD_LIBRARY_PATH"};
+}
+
+const boost::dll::shared_library& loadLibrary(const std::string& completeLibraryName)
+{
+    static std::mutex mutex;
+    // Intentionally never deleted, otherwise the libraries would be unloaded during static destruction
+    static auto* libraries = new std::unordered_map<std::string, boost::dll::shared_library>();
+
+    std::lock_guard<std::mutex> lock(mutex);
+    auto it = libraries->find(completeLibraryName);
+    if (it == libraries->end()) {
+        boost::dll::shared_library library(completeLibraryName, boost::dll::load_mode::append_decorations); // do append extensions and prefixes
+        it = libraries->emplace(completeLibraryName, std::move(library)).first;
+    }
+    return it->second;
 }
 
 } // namespace alica

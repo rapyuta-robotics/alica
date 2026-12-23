@@ -34,9 +34,8 @@ std::unique_ptr<BasicBehaviour> DynamicBehaviourCreator::createBehaviour(int64_t
 
     try {
         _behaviourCreatorMap[completeSymbolName] = boost::dll::import_alias<behaviourCreatorType>( // type of imported symbol must be explicitly specified
-                completeLibraryName,                                                               // complete path to library also with file name
-                context.behaviourModel->getImplementationName(),                                   // symbol to import
-                boost::dll::load_mode::append_decorations                                          // do append extensions and prefixes
+                loadLibrary(completeLibraryName),
+                context.behaviourModel->getImplementationName() // symbol to import
         );
     } catch (const std::exception& ex) {
         // import_alias can throw boost::system::system_error or std::bad_alloc, this block handles both since each of them derives from std::exception

@@ -33,9 +33,8 @@ std::unique_ptr<BasicPlan> DynamicPlanCreator::createPlan(int64_t planId, PlanCo
 
     try {
         _planCreatorMap[completeSymbolName] = boost::dll::import_alias<PlanCreatorType>( // type of imported symbol must be explicitly specified
-                completeLibraryName,                                                     // complete path to library also with file name
-                context.planModel->getImplementationName(),                              // symbol to import
-                boost::dll::load_mode::append_decorations                                // do append extensions and prefixes
+                loadLibrary(completeLibraryName),
+                context.planModel->getImplementationName() // symbol to import
         );
     } catch (const std::exception& ex) {
         throw DynamicLoadingException{"plan", planId, context.name, context.planModel->getImplementationName(), context.planModel->getLibraryName(), ex.what()};
