@@ -32,9 +32,8 @@ std::shared_ptr<BasicConstraint> DynamicConstraintCreator::createConstraint(int6
 
     try {
         _constraintCreatorMap[completeSymbolName] = boost::dll::import_alias<constraintCreatorType>( // type of imported symbol must be explicitly specified
-                completeLibraryName,                                                                 // complete path to library also with file name
-                symbolName,
-                boost::dll::load_mode::append_decorations // do append extensions and prefixes
+                loadLibrary(completeLibraryName),
+                symbolName // symbol to import
         );
     } catch (const std::exception& ex) {
         throw DynamicLoadingException{"constraint", constraintConfId, symbolName, "", context.libraryName, ex.what()};

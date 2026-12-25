@@ -31,9 +31,8 @@ std::shared_ptr<BasicCondition> DynamicConditionCreator::createConditions(int64_
 
     try {
         _conditionCreatorMap[completeSymbolName] = boost::dll::import_alias<conditionCreatorType>( // type of imported symbol must be explicitly specified
-                completeLibraryName,                                                               // complete path to library also with file name
-                context.name,                                                                      // symbol to import
-                boost::dll::load_mode::append_decorations                                          // do append extensions and prefixes
+                loadLibrary(completeLibraryName),
+                context.name // symbol to import
         );
     } catch (const std::exception& ex) {
         throw DynamicLoadingException{"condition", conditionConfId, context.name, "", context.libraryName, ex.what()};

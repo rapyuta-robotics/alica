@@ -34,9 +34,8 @@ std::shared_ptr<BasicUtilityFunction> DynamicUtilityFunctionCreator::createUtili
     try {
         _utilityFunctionCreatorMap[completeSymbolName] =
                 boost::dll::import_alias<utilityFunctionCreatorType>( // type of imported symbol must be explicitly specified
-                        completeLibraryName,                          // complete path to library also with file name
-                        symbolName,
-                        boost::dll::load_mode::append_decorations // do append extensions and prefixes
+                        loadLibrary(completeLibraryName),
+                        symbolName // symbol to import
                 );
     } catch (const std::exception& ex) {
         throw DynamicLoadingException{"utilityFunction", utilityFunctionConfId, symbolName, "", context.libraryName, ex.what()};
